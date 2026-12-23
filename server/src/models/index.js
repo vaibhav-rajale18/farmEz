@@ -1,1 +1,9 @@
 export { User } from './User.js';
+export { Category } from './Category.js';
+export { Product } from './Product.js';
+export { Review } from './Review.js';
+export { Cart } from './Cart.js';
+export { Order } from './Order.js';
+export { ProduceListing } from './ProduceListing.js';
+export { Offer } from './Offer.js';
+export { Deal } from './Deal.js';
