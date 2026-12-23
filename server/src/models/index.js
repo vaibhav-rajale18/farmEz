@@ -7,3 +7,5 @@ export { Order } from './Order.js';
 export { ProduceListing } from './ProduceListing.js';
 export { Offer } from './Offer.js';
 export { Deal } from './Deal.js';
+export { ChatSession } from './ChatSession.js';
+export { ChatMessage } from './ChatMessage.js';

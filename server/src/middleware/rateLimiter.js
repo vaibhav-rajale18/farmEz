@@ -36,3 +36,14 @@ export const apiRateLimiter = rateLimit({
   legacyHeaders: false,
   handler: rateLimitHandler('Too many requests from this IP. Please slow down.'),
 });
+
+export const aiMessageRateLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => req.user?._id?.toString() || req.ip,
+  handler: rateLimitHandler(
+    'You are sending messages too quickly to the Krishi Assistant. Please wait a moment.'
+  ),
+});

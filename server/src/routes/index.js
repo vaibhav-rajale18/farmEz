@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import aiRoutes from './ai.routes.js';
 import authRoutes from './auth.routes.js';
 import cartRoutes from './cart.routes.js';
 import { categoriesRouter, productsRouter } from './catalog.routes.js';
@@ -21,5 +22,6 @@ router.use('/orders', orderRoutes);
 router.use('/produce', produceRoutes);
 router.use('/offers', offerRoutes);
 router.use('/deals', dealRoutes);
+router.use('/ai', aiRoutes);
 
 export default router;

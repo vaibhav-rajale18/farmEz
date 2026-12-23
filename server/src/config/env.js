@@ -33,6 +33,9 @@ const envSchema = z.object({
     .string()
     .url('AI_CHATBOT_API_URL must be a valid URL')
     .default('https://dummy-ai-api.farmez.local/v1/chat'),
+  AI_CHATBOT_API_KEY: z.string().optional().default(''),
+  AI_CHATBOT_MODE: z.enum(['auto', 'mock', 'live']).default('auto'),
+  AI_CHATBOT_TIMEOUT_MS: z.coerce.number().int().min(1000).max(60000).default(8000),
 });
 
 const parsed = envSchema.safeParse(process.env);

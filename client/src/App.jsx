@@ -5,6 +5,7 @@ import { ProtectedRoute } from './components/routing/ProtectedRoute.jsx';
 import { RoleRoute } from './components/routing/RoleRoute.jsx';
 import { ErrorBoundary } from './components/ui/index.js';
 import { AdminPage } from './pages/AdminPage.jsx';
+import { AssistantPage } from './pages/AssistantPage.jsx';
 import { CheckoutPage } from './pages/CheckoutPage.jsx';
 import { DashboardPage } from './pages/DashboardPage.jsx';
 import { ExchangePage } from './pages/ExchangePage.jsx';
@@ -51,6 +52,9 @@ export default function App() {
               {/* Direct Harvest Exchange */}
               <Route path="/exchange" element={<ExchangePage />} />
               <Route path="/offers" element={<OffersPage />} />
+
+              {/* AI Krishi Assistant */}
+              <Route path="/assistant" element={<AssistantPage />} />
 
               <Route element={<RoleRoute allowedRoles={['farmer', 'admin']} />}>
                 <Route path="/sell" element={<SellPage />} />

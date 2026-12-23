@@ -10,6 +10,7 @@ import {
   Shield,
   ShoppingBasket,
   ShoppingCart,
+  Sparkles,
   Sprout,
   Store,
   UserCircle2,
@@ -35,7 +36,8 @@ const buildNavItems = (role) => {
 
   items.push(
     { to: '/offers', label: 'Offers', icon: Handshake },
-    { to: '/orders', label: 'Orders', icon: Package }
+    { to: '/orders', label: 'Orders', icon: Package },
+    { to: '/assistant', label: 'Krishi AI', icon: Sparkles }
   );
 
   if (role === 'admin') {
