@@ -1,30 +1,48 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   Globe2,
+  Handshake,
   LayoutDashboard,
   LogOut,
   Menu,
+  Package,
   Shield,
   ShoppingBasket,
+  ShoppingCart,
+  Sprout,
+  Store,
   UserCircle2,
   X,
 } from 'lucide-react';
 import { LANGUAGE_LABEL, ROLE_META } from '../../lib/constants.js';
 import { useAuthStore } from '../../store/authStore.js';
+import { useCartStore } from '../../store/cartStore.js';
+import { CartDrawer } from '../marketplace/CartDrawer.jsx';
 import { Badge, Button, Modal } from '../ui/index.js';
 import { Logo } from './Logo.jsx';
 
 const buildNavItems = (role) => {
   const items = [
     { to: '/dashboard', label: 'Overview', icon: LayoutDashboard },
-    { to: '/market', label: 'Market', icon: ShoppingBasket },
-    { to: '/profile', label: 'Profile', icon: UserCircle2 },
+    { to: '/marketplace', label: 'Store', icon: Store },
+    { to: '/exchange', label: 'Exchange', icon: ShoppingBasket },
   ];
 
-  if (role === 'admin') {
-    items.splice(2, 0, { to: '/admin', label: 'Admin', icon: Shield });
+  if (role === 'farmer' || role === 'admin') {
+    items.push({ to: '/sell', label: 'Sell Crops', icon: Sprout });
   }
+
+  items.push(
+    { to: '/offers', label: 'Offers', icon: Handshake },
+    { to: '/orders', label: 'Orders', icon: Package }
+  );
+
+  if (role === 'admin') {
+    items.push({ to: '/admin', label: 'Admin', icon: Shield });
+  }
+
+  items.push({ to: '/profile', label: 'Profile', icon: UserCircle2 });
 
   return items;
 };
@@ -32,13 +50,24 @@ const buildNavItems = (role) => {
 export function AppShell() {
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
+  const itemCount = useCartStore((s) => s.cart.itemCount);
+  const fetchCart = useCartStore((s) => s.fetchCart);
+  const openDrawer = useCartStore((s) => s.openDrawer);
+  const resetLocalCart = useCartStore((s) => s.resetLocal);
   const navigate = useNavigate();
 
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [logoutModalOpen, setLogoutModalOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
+  useEffect(() => {
+    if (user?.id) {
+      fetchCart();
+    }
+  }, [user?.id, fetchCart]);
+
   const navItems = buildNavItems(user?.role);
+  const mobileBottomItems = navItems.slice(0, 5);
   const roleInfo = ROLE_META[user?.role] || ROLE_META.farmer;
   const initials = (user?.name || 'F')
     .split(' ')
@@ -50,6 +79,7 @@ export function AppShell() {
   const handleConfirmLogout = async () => {
     setLoggingOut(true);
     await logout();
+    resetLocalCart();
     setLoggingOut(false);
     setLogoutModalOpen(false);
     navigate('/login', { replace: true });
@@ -63,7 +93,7 @@ export function AppShell() {
           <Logo light showTagline />
         </div>
 
-        <nav className="flex-1 px-3 py-5 space-y-1" aria-label="Primary navigation">
+        <nav className="flex-1 px-3 py-5 space-y-1 overflow-y-auto" aria-label="Primary navigation">
           {navItems.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
@@ -83,16 +113,13 @@ export function AppShell() {
           ))}
         </nav>
 
-        {/* Sidebar user card */}
         <div className="p-3 border-t border-forest-900">
           <div className="rounded-xl bg-forest-900/90 p-3 flex items-center gap-3">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-harvest-500 text-xs font-bold text-white">
               {initials}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-white">
-                {user?.name}
-              </p>
+              <p className="truncate text-sm font-semibold text-white">{user?.name}</p>
               <p className="truncate text-xs text-forest-200/75 capitalize">
                 {user?.location?.district}, {user?.location?.state}
               </p>
@@ -131,7 +158,7 @@ export function AppShell() {
               </button>
             </div>
 
-            <nav className="flex-1 px-3 py-5 space-y-1">
+            <nav className="flex-1 px-3 py-5 space-y-1 overflow-y-auto">
               {navItems.map(({ to, label, icon: Icon }) => (
                 <NavLink
                   key={to}
@@ -171,7 +198,6 @@ export function AppShell() {
 
       {/* Main Column */}
       <div className="flex-1 flex flex-col min-w-0 lg:pl-64">
-        {/* Top Navbar */}
         <header className="sticky top-0 z-30 h-16 flex items-center justify-between gap-4 border-b border-stone-200/90 bg-white/90 backdrop-blur-md px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3 min-w-0">
             <button
@@ -196,15 +222,31 @@ export function AppShell() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-            <div className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-stone-50 px-2.5 py-1 text-xs font-medium text-stone-700">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <div className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-stone-50 px-2.5 py-1 text-xs font-medium text-stone-700">
               <Globe2 className="h-3.5 w-3.5 text-forest-700" aria-hidden="true" />
               <span>{LANGUAGE_LABEL[user?.preferredLanguage] || 'English'}</span>
             </div>
 
-            <Badge variant={roleInfo.badgeVariant} dot>
-              {roleInfo.label}
-            </Badge>
+            <button
+              type="button"
+              onClick={openDrawer}
+              aria-label="Open shopping cart"
+              className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl border border-stone-200 bg-stone-50 text-stone-700 transition-colors hover:border-forest-300 hover:bg-forest-50 hover:text-forest-800"
+            >
+              <ShoppingCart className="h-[18px] w-[18px]" />
+              {itemCount > 0 ? (
+                <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-harvest-500 px-1 text-[10px] font-bold text-white shadow-sm">
+                  {itemCount > 99 ? '99+' : itemCount}
+                </span>
+              ) : null}
+            </button>
+
+            <div className="hidden sm:block">
+              <Badge variant={roleInfo.badgeVariant} dot>
+                {roleInfo.label}
+              </Badge>
+            </div>
 
             <NavLink
               to="/profile"
@@ -216,7 +258,6 @@ export function AppShell() {
           </div>
         </header>
 
-        {/* Page Content */}
         <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 pb-24 lg:pb-10 max-w-6xl w-full mx-auto animate-fade-in">
           <Outlet />
         </main>
@@ -227,14 +268,14 @@ export function AppShell() {
         aria-label="Mobile navigation"
         className="fixed bottom-0 inset-x-0 z-30 lg:hidden border-t border-stone-200 bg-white/95 backdrop-blur-md pb-safe"
       >
-        <div className="flex items-center justify-around px-2 py-1.5">
-          {navItems.map(({ to, label, icon: Icon }) => (
+        <div className="flex items-center justify-around px-1 py-1.5">
+          {mobileBottomItems.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}
               className={({ isActive }) =>
                 [
-                  'flex flex-col items-center gap-0.5 rounded-xl px-3 py-1.5 text-[11px] font-semibold transition-colors min-w-[64px]',
+                  'flex flex-col items-center gap-0.5 rounded-xl px-2 py-1.5 text-[10px] font-semibold transition-colors min-w-[58px]',
                   isActive
                     ? 'text-forest-800 bg-forest-50'
                     : 'text-stone-500 hover:text-stone-800',
@@ -242,13 +283,14 @@ export function AppShell() {
               }
             >
               <Icon className="h-5 w-5" aria-hidden="true" />
-              <span>{label}</span>
+              <span className="truncate">{label}</span>
             </NavLink>
           ))}
         </div>
       </nav>
 
-      {/* Sign out confirmation modal */}
+      <CartDrawer />
+
       <Modal
         open={logoutModalOpen}
         onClose={() => setLogoutModalOpen(false)}

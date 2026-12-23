@@ -216,19 +216,38 @@ export function DashboardPage() {
             </Link>
 
             <Link
-              to="/market"
+              to="/marketplace"
+              className="group rounded-xl border border-stone-200 p-4 transition-all hover:border-forest-300 hover:bg-forest-50/40"
+            >
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-forest-100 text-forest-800">
+                  <ShoppingBasket className="h-5 w-5" />
+                </div>
+                <div>
+                  <p className="text-sm font-bold text-stone-900 group-hover:text-forest-900">
+                    Agri-Inputs Store
+                  </p>
+                  <p className="text-xs text-stone-500">
+                    Seeds, fertilizers, micronutrients & tools
+                  </p>
+                </div>
+              </div>
+            </Link>
+
+            <Link
+              to="/exchange"
               className="group rounded-xl border border-stone-200 p-4 transition-all hover:border-harvest-300 hover:bg-harvest-50/40"
             >
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-harvest-100 text-harvest-800">
-                  <ShoppingBasket className="h-5 w-5" />
+                  <Sprout className="h-5 w-5" />
                 </div>
                 <div>
                   <p className="text-sm font-bold text-stone-900 group-hover:text-harvest-800">
-                    Produce Marketplace
+                    Direct Harvest Exchange
                   </p>
                   <p className="text-xs text-stone-500">
-                    Shell ready for crop listing modules
+                    Browse crops or negotiate direct offers
                   </p>
                 </div>
               </div>
