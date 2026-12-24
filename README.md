@@ -1,6 +1,6 @@
 <div align="center">
  
-<img src="./assets/banner.svg" alt="FarmEZ banner" width="100%" />
+<img src="./banner.svg" alt="FarmEZ banner" width="100%" />
  
 Buy farm inputs, sell harvests directly, track mandi prices, plan around the weather, and manage farm profits in one place.
  
@@ -252,5 +252,5 @@ Errors follow a consistent format:
  
 </div>
  
-<img src="./assets/footer.svg" alt="" width="100%" />
+<img src="./footer.svg" alt="" width="100%" />
  
