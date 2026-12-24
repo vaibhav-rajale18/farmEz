@@ -199,6 +199,13 @@ export function FinancesPage() {
     }
   };
 
+  const csvCell = (value) => {
+    const str = String(value ?? '');
+    // Prefix spreadsheet formula triggers to mitigate CSV formula injection.
+    const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+    return `"${safe.replace(/"/g, '""')}"`;
+  };
+
   const handleExportCsv = () => {
     const rows = [
       ['Type', 'Date', 'Season', 'Crop', 'Category/Buyer', 'Amount (INR)', 'Notes/Source'],
@@ -209,20 +216,20 @@ export function FinancesPage() {
         e.cropName,
         e.category,
         -e.amount,
-        (e.notes || '').replace(/,/g, ' '),
+        e.notes || '',
       ]),
       ...revenues.map((r) => [
         'Revenue',
         formatDate(r.date),
         r.season,
         r.cropName,
-        (r.buyerName || '').replace(/,/g, ' '),
+        r.buyerName || '',
         r.totalAmount,
         r.source,
       ]),
     ];
 
-    const csv = rows.map((row) => row.join(',')).join('\n');
+    const csv = rows.map((row) => row.map(csvCell).join(',')).join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');

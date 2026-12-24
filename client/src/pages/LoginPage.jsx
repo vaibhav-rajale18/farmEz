@@ -19,7 +19,11 @@ export function LoginPage() {
 
   const navigate = useNavigate();
   const location = useLocation();
-  const redirectTo = location.state?.from?.pathname || '/dashboard';
+  const rawFrom = location.state?.from?.pathname;
+  const redirectTo =
+    typeof rawFrom === 'string' && rawFrom.startsWith('/') && !rawFrom.startsWith('//')
+      ? rawFrom
+      : '/dashboard';
 
   const [form, setForm] = useState({ email: '', password: '' });
   const [showPassword, setShowPassword] = useState(false);
@@ -134,23 +138,25 @@ export function LoginPage() {
           Sign in
         </Button>
 
-        <div className="pt-4 border-t border-stone-100">
-          <p className="text-xs font-semibold uppercase tracking-wider text-stone-400 mb-2.5">
-            Quick fill seeded demo accounts
-          </p>
-          <div className="grid grid-cols-3 gap-2">
-            {DEMO_ACCOUNTS.map((account) => (
-              <button
-                key={account.label}
-                type="button"
-                onClick={() => fillDemo(account)}
-                className="rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1.5 text-xs font-semibold text-stone-700 transition-colors hover:border-forest-300 hover:bg-forest-50 hover:text-forest-800"
-              >
-                {account.label}
-              </button>
-            ))}
+        {import.meta.env.DEV ? (
+          <div className="pt-4 border-t border-stone-100">
+            <p className="text-xs font-semibold uppercase tracking-wider text-stone-400 mb-2.5">
+              Quick fill seeded demo accounts
+            </p>
+            <div className="grid grid-cols-3 gap-2">
+              {DEMO_ACCOUNTS.map((account) => (
+                <button
+                  key={account.label}
+                  type="button"
+                  onClick={() => fillDemo(account)}
+                  className="rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1.5 text-xs font-semibold text-stone-700 transition-colors hover:border-forest-300 hover:bg-forest-50 hover:text-forest-800"
+                >
+                  {account.label}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+        ) : null}
 
         <p className="pt-2 text-center text-sm text-stone-600">
           New to FarmEZ?{' '}

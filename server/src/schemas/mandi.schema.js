@@ -1,12 +1,18 @@
 import { z } from 'zod';
 
+const optionalIsoDate = z
+  .string()
+  .trim()
+  .refine((v) => !Number.isNaN(Date.parse(v)), 'Provide a valid ISO date')
+  .optional();
+
 export const mandiPricesQuerySchema = z.object({
   query: z.object({
     cropName: z.string().trim().max(80).optional(),
     district: z.string().trim().max(80).optional(),
     state: z.string().trim().max(80).optional(),
-    startDate: z.string().trim().optional(),
-    endDate: z.string().trim().optional(),
+    startDate: optionalIsoDate,
+    endDate: optionalIsoDate,
     page: z.coerce.number().int().min(1).default(1),
     limit: z.coerce.number().int().min(1).max(100).default(20),
     sort: z

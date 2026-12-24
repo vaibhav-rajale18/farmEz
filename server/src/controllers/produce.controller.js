@@ -16,7 +16,6 @@ const formatListing = (doc) => {
         ? {
             id: farmer._id.toString(),
             name: farmer.name,
-            phone: farmer.phone,
             location: farmer.location,
             landSizeAcres: farmer.landSizeAcres,
           }
@@ -33,7 +32,8 @@ export const listProduce = asyncHandler(async (req, res) => {
     filter.farmer = req.user._id;
     if (status) filter.status = status;
   } else {
-    filter.status = status || 'active';
+    // Public exchange browse only exposes active listings.
+    filter.status = 'active';
   }
 
   if (category) filter.category = category;
@@ -54,7 +54,7 @@ export const listProduce = asyncHandler(async (req, res) => {
 
   const [items, total] = await Promise.all([
     ProduceListing.find(filter)
-      .populate('farmer', 'name phone location landSizeAcres')
+      .populate('farmer', 'name location landSizeAcres')
       .sort(sortMap[sort] || sortMap.newest)
       .skip(skip)
       .limit(limit)
@@ -79,7 +79,7 @@ export const listProduce = asyncHandler(async (req, res) => {
 export const getProduceById = asyncHandler(async (req, res) => {
   const { id } = req.params;
   const listing = await ProduceListing.findById(id)
-    .populate('farmer', 'name phone location landSizeAcres')
+    .populate('farmer', 'name location landSizeAcres')
     .lean();
 
   if (!listing) {
@@ -126,7 +126,7 @@ export const createProduce = asyncHandler(async (req, res) => {
     status: 'active',
   });
 
-  await listing.populate('farmer', 'name phone location landSizeAcres');
+  await listing.populate('farmer', 'name location landSizeAcres');
 
   res.status(201).json({
     success: true,
@@ -184,7 +184,7 @@ export const updateProduce = asyncHandler(async (req, res) => {
   }
 
   await listing.save();
-  await listing.populate('farmer', 'name phone location landSizeAcres');
+  await listing.populate('farmer', 'name location landSizeAcres');
 
   res.status(200).json({
     success: true,
