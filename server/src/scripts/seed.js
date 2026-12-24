@@ -1,6 +1,42 @@
-import mongoose from 'mongoose';
-import { connectDB, disconnectDB } from '../config/db.js';
-import {
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import dotenv from 'dotenv';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+dotenv.config({ path: path.resolve(__dirname, '../../.env') });
+
+const validateAdminSeedPassword = (value) => {
+  if (!value) {
+    return 'SEED_ADMIN_PASSWORD is missing in server/.env. Refusing to seed.';
+  }
+  if (value.length < 8) {
+    return 'SEED_ADMIN_PASSWORD must be at least 8 characters long. Refusing to seed.';
+  }
+  if (!/[A-Za-z]/.test(value)) {
+    return 'SEED_ADMIN_PASSWORD must contain at least one letter. Refusing to seed.';
+  }
+  if (!/\d/.test(value)) {
+    return 'SEED_ADMIN_PASSWORD must contain at least one number. Refusing to seed.';
+  }
+  return null;
+};
+
+const adminSeedPassword = process.env.SEED_ADMIN_PASSWORD;
+const passwordError = validateAdminSeedPassword(adminSeedPassword);
+if (passwordError) {
+  console.error(`[seed] Error: ${passwordError}`);
+  process.exit(1);
+}
+
+const [{ default: mongoose }, { connectDB, disconnectDB }, models] = await Promise.all([
+  import('mongoose'),
+  import('../config/db.js'),
+  import('../models/index.js'),
+]);
+
+const {
   Category,
   FarmExpense,
   FarmRevenue,
@@ -10,7 +46,7 @@ import {
   Product,
   Review,
   User,
-} from '../models/index.js';
+} = models;
 
 const DEMO_USERS = [
   {
@@ -37,7 +73,7 @@ const DEMO_USERS = [
     name: 'Vikram Kulkarni',
     email: 'admin@farmez.demo',
     phone: '9876543212',
-    password: 'Admin@1234',
+    password: adminSeedPassword,
     role: 'admin',
     location: { district: 'Nagpur', state: 'Maharashtra' },
     landSizeAcres: 0,
@@ -691,7 +727,7 @@ const seed = async () => {
   console.log('\n[seed] Sprint 4 seed complete!');
   console.log('  Farmer : farmer@farmez.demo / Farmer@1234');
   console.log('  Buyer  : buyer@farmez.demo  / Buyer@1234');
-  console.log('  Admin  : admin@farmez.demo  / Admin@1234');
+  console.log('  Admin  : admin@farmez.demo  (password from SEED_ADMIN_PASSWORD)');
 };
 
 seed()

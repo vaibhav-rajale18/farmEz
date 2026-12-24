@@ -59,7 +59,7 @@ farmez/
    | ------ | -------------------- | ------------- |
    | Farmer | `farmer@farmez.demo` | `Farmer@1234` |
    | Buyer  | `buyer@farmez.demo`  | `Buyer@1234`  |
-   | Admin  | `admin@farmez.demo`  | `Admin@1234`  |
+   | Admin  | `admin@farmez.demo`  | Set via `SEED_ADMIN_PASSWORD` in `server/.env` |
 
 4. Run development servers (separate terminals):
    ```bash

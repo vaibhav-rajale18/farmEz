@@ -9,7 +9,6 @@ import { useAuthStore } from '../store/authStore.js';
 const DEMO_ACCOUNTS = [
   { label: 'Farmer', email: 'farmer@farmez.demo', password: 'Farmer@1234' },
   { label: 'Buyer', email: 'buyer@farmez.demo', password: 'Buyer@1234' },
-  { label: 'Admin', email: 'admin@farmez.demo', password: 'Admin@1234' },
 ];
 
 export function LoginPage() {
@@ -143,7 +142,7 @@ export function LoginPage() {
             <p className="text-xs font-semibold uppercase tracking-wider text-stone-400 mb-2.5">
               Quick fill seeded demo accounts
             </p>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2">
               {DEMO_ACCOUNTS.map((account) => (
                 <button
                   key={account.label}
