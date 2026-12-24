@@ -4,3 +4,6 @@ export { ordersApi } from './ordersApi.js';
 export { produceApi } from './produceApi.js';
 export { offersApi } from './offersApi.js';
 export { aiApi } from './aiApi.js';
+export { mandiApi } from './mandiApi.js';
+export { weatherApi } from './weatherApi.js';
+export { financesApi } from './financesApi.js';

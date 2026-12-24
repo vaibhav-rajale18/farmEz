@@ -10,6 +10,7 @@ import {
   Sprout,
   UserCircle2,
 } from 'lucide-react';
+import { WeatherWidget } from '../components/dashboard/WeatherWidget.jsx';
 import {
   Badge,
   Button,
@@ -255,13 +256,16 @@ export function DashboardPage() {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <div>
-              <CardTitle>System Check</CardTitle>
-              <CardDescription>Live response from GET /api/health</CardDescription>
-            </div>
-          </CardHeader>
+        <div className="space-y-6">
+          <WeatherWidget district={user?.location?.district || 'Nashik'} />
+
+          <Card>
+            <CardHeader>
+              <div>
+                <CardTitle>System Check</CardTitle>
+                <CardDescription>Live response from GET /api/health</CardDescription>
+              </div>
+            </CardHeader>
           <CardContent className="space-y-3 text-sm">
             {healthLoading ? (
               <div className="space-y-2.5">
@@ -299,6 +303,7 @@ export function DashboardPage() {
             )}
           </CardContent>
         </Card>
+        </div>
       </div>
     </div>
   );

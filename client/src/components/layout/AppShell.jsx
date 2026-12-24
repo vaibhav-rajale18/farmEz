@@ -13,7 +13,9 @@ import {
   Sparkles,
   Sprout,
   Store,
+  TrendingUp,
   UserCircle2,
+  Wallet,
   X,
 } from 'lucide-react';
 import { LANGUAGE_LABEL, ROLE_META } from '../../lib/constants.js';
@@ -37,6 +39,8 @@ const buildNavItems = (role) => {
   items.push(
     { to: '/offers', label: 'Offers', icon: Handshake },
     { to: '/orders', label: 'Orders', icon: Package },
+    { to: '/mandi', label: 'Mandi Prices', icon: TrendingUp },
+    { to: '/finances', label: 'Finances', icon: Wallet },
     { to: '/assistant', label: 'Krishi AI', icon: Sparkles }
   );
 

@@ -9,7 +9,9 @@ import { AssistantPage } from './pages/AssistantPage.jsx';
 import { CheckoutPage } from './pages/CheckoutPage.jsx';
 import { DashboardPage } from './pages/DashboardPage.jsx';
 import { ExchangePage } from './pages/ExchangePage.jsx';
+import { FinancesPage } from './pages/FinancesPage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
+import { MandiPage } from './pages/MandiPage.jsx';
 import { MarketplacePage } from './pages/MarketplacePage.jsx';
 import { NotFoundPage } from './pages/NotFoundPage.jsx';
 import { OffersPage } from './pages/OffersPage.jsx';
@@ -55,6 +57,10 @@ export default function App() {
 
               {/* AI Krishi Assistant */}
               <Route path="/assistant" element={<AssistantPage />} />
+
+              {/* Analytics & Finance */}
+              <Route path="/mandi" element={<MandiPage />} />
+              <Route path="/finances" element={<FinancesPage />} />
 
               <Route element={<RoleRoute allowedRoles={['farmer', 'admin']} />}>
                 <Route path="/sell" element={<SellPage />} />

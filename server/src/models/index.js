@@ -9,3 +9,6 @@ export { Offer } from './Offer.js';
 export { Deal } from './Deal.js';
 export { ChatSession } from './ChatSession.js';
 export { ChatMessage } from './ChatMessage.js';
+export { MandiPrice } from './MandiPrice.js';
+export { FarmExpense } from './FarmExpense.js';
+export { FarmRevenue } from './FarmRevenue.js';

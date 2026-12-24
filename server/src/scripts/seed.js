@@ -2,6 +2,9 @@ import mongoose from 'mongoose';
 import { connectDB, disconnectDB } from '../config/db.js';
 import {
   Category,
+  FarmExpense,
+  FarmRevenue,
+  MandiPrice,
   Offer,
   ProduceListing,
   Product,
@@ -586,7 +589,106 @@ const seed = async () => {
   }
   console.log('[seed] Ensured sample buyer/farmer offers');
 
-  console.log('\n[seed] Sprint 2 seed complete!');
+  // 7. Seed 35 days of realistic Maharashtra MandiPrice records (bulk upsert — fast & idempotent)
+  const MANDI_SERIES = [
+    { cropName: 'Onion', variety: 'Red N-53', marketName: 'Lasalgaon APMC', district: 'Nashik', base: 2300, unit: 'quintal' },
+    { cropName: 'Onion', variety: 'Red', marketName: 'Pune Market Yard', district: 'Pune', base: 2450, unit: 'quintal' },
+    { cropName: 'Onion', variety: 'Pol', marketName: 'Nashik APMC', district: 'Nashik', base: 2220, unit: 'quintal' },
+    { cropName: 'Soybean', variety: 'JS-335', marketName: 'Latur APMC', district: 'Latur', base: 4780, unit: 'quintal' },
+    { cropName: 'Soybean', variety: 'Yellow', marketName: 'Akola APMC', district: 'Akola', base: 4650, unit: 'quintal' },
+    { cropName: 'Soybean', variety: 'JS-335', marketName: 'Pune Market Yard', district: 'Pune', base: 4910, unit: 'quintal' },
+    { cropName: 'Wheat', variety: 'Lokwan', marketName: 'Pune Market Yard', district: 'Pune', base: 2880, unit: 'quintal' },
+    { cropName: 'Wheat', variety: 'Sharbati', marketName: 'Akola APMC', district: 'Akola', base: 3040, unit: 'quintal' },
+    { cropName: 'Cotton', variety: 'Long Staple', marketName: 'Akola APMC', district: 'Akola', base: 7350, unit: 'quintal' },
+    { cropName: 'Cotton', variety: 'Bt Kapus', marketName: 'Latur APMC', district: 'Latur', base: 7220, unit: 'quintal' },
+    { cropName: 'Grapes', variety: 'Thompson Seedless', marketName: 'Nashik APMC', district: 'Nashik', base: 6150, unit: 'quintal' },
+    { cropName: 'Grapes', variety: 'Sonaka', marketName: 'Lasalgaon APMC', district: 'Nashik', base: 6420, unit: 'quintal' },
+    { cropName: 'Sugarcane', variety: 'Co-86032', marketName: 'Kolhapur APMC', district: 'Kolhapur', base: 3320, unit: 'tonne' },
+    { cropName: 'Sugarcane', variety: 'Co-86032', marketName: 'Pune Market Yard', district: 'Pune', base: 3180, unit: 'tonne' },
+  ];
+
+  const todayUtc = new Date();
+  todayUtc.setUTCHours(0, 0, 0, 0);
+
+  const mandiOps = [];
+  for (let d = 34; d >= 0; d -= 1) {
+    const priceDate = new Date(todayUtc);
+    priceDate.setUTCDate(priceDate.getUTCDate() - d);
+
+    for (let mIdx = 0; mIdx < MANDI_SERIES.length; mIdx += 1) {
+      const m = MANDI_SERIES[mIdx];
+      // Deterministic realistic gentle wave + slight upward trend
+      const wave = Math.sin((34 - d + mIdx * 2) / 4.2) * (m.base * 0.045);
+      const drift = (34 - d) * (m.base * 0.0014) * (mIdx % 3 === 0 ? 1.2 : 0.7);
+      const modalPrice = Math.round((m.base + wave + drift) / 10) * 10;
+      const spread = Math.round(m.base * 0.06);
+      const minPrice = Math.max(100, modalPrice - spread);
+      const maxPrice = modalPrice + spread;
+
+      mandiOps.push({
+        updateOne: {
+          filter: {
+            cropName: m.cropName,
+            marketName: m.marketName,
+            priceDate,
+          },
+          update: {
+            $set: {
+              variety: m.variety,
+              district: m.district,
+              state: 'Maharashtra',
+              minPrice,
+              maxPrice,
+              modalPrice,
+              unit: m.unit,
+            },
+          },
+          upsert: true,
+        },
+      });
+    }
+  }
+  await MandiPrice.bulkWrite(mandiOps, { ordered: false });
+  console.log(`[seed] Upserted ${mandiOps.length} Maharashtra MandiPrice records (35 days)`);
+
+  // 8. Seed sample FarmExpense & FarmRevenue records for demo farmer (idempotent via notes/buyerName marker)
+  const sampleExpenses = [
+    { season: 'Kharif 2026', cropName: 'Soybean', category: 'seeds', amount: 8600, date: '2026-07-05', notes: '[seed] JS-335 certified seed bags' },
+    { season: 'Kharif 2026', cropName: 'Soybean', category: 'fertilizer', amount: 11200, date: '2026-07-24', notes: '[seed] DAP + Nano Urea foliar' },
+    { season: 'Kharif 2026', cropName: 'Soybean', category: 'pesticide', amount: 5400, date: '2026-08-18', notes: '[seed] Neem oil & sticky traps' },
+    { season: 'Kharif 2026', cropName: 'Soybean', category: 'labor', amount: 14500, date: '2026-09-29', notes: '[seed] Harvesting & threshing labor' },
+    { season: 'Kharif 2026', cropName: 'Onion', category: 'seeds', amount: 6400, date: '2026-08-02', notes: '[seed] N-53 onion nursery seed' },
+    { season: 'Kharif 2026', cropName: 'Onion', category: 'irrigation', amount: 7800, date: '2026-09-12', notes: '[seed] Drip fertigation & electricity' },
+    { season: 'Kharif 2026', cropName: 'Onion', category: 'machinery', amount: 9500, date: '2026-10-15', notes: '[seed] Tractor bed preparation & transport' },
+    { season: 'Rabi 2026', cropName: 'Wheat', category: 'seeds', amount: 6720, date: '2026-11-08', notes: '[seed] HD-2967 certified seed' },
+    { season: 'Rabi 2026', cropName: 'Wheat', category: 'fertilizer', amount: 8900, date: '2026-11-28', notes: '[seed] Basal NPK + top dressing' },
+    { season: 'Rabi 2026', cropName: 'Onion', category: 'transport', amount: 4200, date: '2026-12-04', notes: '[seed] Lasalgaon APMC tempo hire' },
+  ];
+
+  for (const exp of sampleExpenses) {
+    await FarmExpense.findOneAndUpdate(
+      { user: usersByRole.farmer._id, notes: exp.notes },
+      { $set: { ...exp, user: usersByRole.farmer._id, date: new Date(exp.date) } },
+      { upsert: true, new: true }
+    );
+  }
+
+  const sampleRevenues = [
+    { season: 'Kharif 2026', cropName: 'Soybean', quantity: 22, unit: 'quintal', pricePerUnit: 4820, totalAmount: 106040, buyerName: 'Latur Oil Mills', date: '2026-10-20', source: 'manual' },
+    { season: 'Kharif 2026', cropName: 'Onion', quantity: 35, unit: 'quintal', pricePerUnit: 2380, totalAmount: 83300, buyerName: 'Lasalgaon Mandi Buyer', date: '2026-11-18', source: 'manual' },
+    { season: 'Rabi 2026', cropName: 'Wheat', quantity: 18, unit: 'quintal', pricePerUnit: 2910, totalAmount: 52380, buyerName: 'Nashik Grain Traders', date: '2026-12-09', source: 'manual' },
+  ];
+
+  for (const rev of sampleRevenues) {
+    await FarmRevenue.findOneAndUpdate(
+      { user: usersByRole.farmer._id, buyerName: rev.buyerName, cropName: rev.cropName },
+      { $set: { ...rev, user: usersByRole.farmer._id, date: new Date(rev.date) } },
+      { upsert: true, new: true }
+    );
+  }
+  console.log('[seed] Upserted demo farmer expenses (10) & revenues (3)');
+
+  console.log('\n[seed] Sprint 4 seed complete!');
   console.log('  Farmer : farmer@farmez.demo / Farmer@1234');
   console.log('  Buyer  : buyer@farmez.demo  / Buyer@1234');
   console.log('  Admin  : admin@farmez.demo  / Admin@1234');

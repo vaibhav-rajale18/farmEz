@@ -36,6 +36,9 @@ const envSchema = z.object({
   AI_CHATBOT_API_KEY: z.string().optional().default(''),
   AI_CHATBOT_MODE: z.enum(['auto', 'mock', 'live']).default('auto'),
   AI_CHATBOT_TIMEOUT_MS: z.coerce.number().int().min(1000).max(60000).default(8000),
+
+  MANDI_API_URL: z.string().optional().default(''),
+  MANDI_API_KEY: z.string().optional().default(''),
 });
 
 const parsed = envSchema.safeParse(process.env);
